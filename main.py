@@ -59,6 +59,8 @@ class Game:
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
+        self.shots_fired = 0
+        self.shots_hit = 0
         self.lives = START_LIVES
         self.game_over = False
         self.paused = False  # True 면 일시정지 중 (P 키로 켜고 끈다)
@@ -85,6 +87,7 @@ class Game:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
+                    self.shots_fired += 1
                 
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 elif event.key == pygame.K_r and self.game_over:
@@ -125,7 +128,8 @@ class Game:
         # TODO(F3): 총알과 적이 부딪히면 둘 다 없애고, 맞힌 적 하나당 SCORE_PER_ENEMY 점을 더할 것.
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.bullets, self.enemies, True, True)
-
+        self.shots_hit += len(hits)
+        
         for enemy_hit in hits.values():
             self.score += len(enemy_hit) * SCORE_PER_ENEMY
 
