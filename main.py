@@ -129,7 +129,7 @@ class Game:
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.bullets, self.enemies, True, True)
         self.shots_hit += len(hits)
-        
+
         for enemy_hit in hits.values():
             self.score += len(enemy_hit) * SCORE_PER_ENEMY
 
@@ -209,6 +209,9 @@ class Game:
 
     def draw_game_over(self):
         """게임 오버 화면. self.game_over 가 True 일 때 draw() 가 부른다."""
+        accuracy = 0.0
+        if self.shots_fired > 0:
+            accuracy = self.shots_hit / self.shots_fired * 100
         # TODO(F4): 화면 가운데에 "GAME OVER" 와 이번 판 점수를 표시할 것.
         game_over_font = pygame.font.Font(None, 64)
         self.draw_text("GAME OVER", game_over_font, WHITE, center=(WIDTH // 2, HEIGHT // 2 - 90))
@@ -216,6 +219,7 @@ class Game:
 
         # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 65))
+        self.draw_text(f"ACCURACY: {accuracy:.1f}%", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 100))
         self.draw_text("Press R to restart", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 135))
 
     # ---------------- 게임 루프 ----------------
