@@ -12,6 +12,9 @@ from settings import (
 from entities import Background, Player, Enemy
 
 SPAWN_ENEMY = pygame.USEREVENT + 1  # "적을 하나 만들 때가 됐다"는 타이머 이벤트
+COMBO_TIMEOUT_MS = 2000  # 마지막 처치 후 이 시간이 지나면 콤보 초기화
+COMBO_BONUS = 5          # 콤보 1단계당 추가 점수
+MAX_COMBO_BONUS = 50     # 콤보 보너스 최대 제한
 SOUND_DIR = os.path.join(os.path.dirname(__file__), "assets", "sounds")
 
 
@@ -59,7 +62,7 @@ class Game:
         pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
-        self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
+        self.hud_shade = pygame.Surface((WIDTH, 68), pygame.SRCALPHA)
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
@@ -80,6 +83,8 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+        self.combo = 0
+        self.last_kill_time = 0
         self.paused = False  # True 면 일시정지 중 (P 키로 켜고 끈다)
 
     # ---------------- 입력 ----------------
@@ -148,8 +153,20 @@ class Game:
         if hits:
             play_sound(self.explosion_sound)
 
+        now = pygame.time.get_ticks()
+        if self.combo > 0 and now - self.last_kill_time > COMBO_TIMEOUT_MS:
+            self.combo = 0  # 2초 동안 처치하지 못하면 콤보 초기화
+
         for enemy_hit in hits.values():
-            self.score += len(enemy_hit) * SCORE_PER_ENEMY
+            for _ in enemy_hit:
+                if self.combo > 0 and now - self.last_kill_time <= COMBO_TIMEOUT_MS:
+                    self.combo += 1
+                else:
+                    self.combo = 1
+                self.last_kill_time = now
+                bonus = (self.combo - 1) * COMBO_BONUS if self.combo >= 2 else 0
+                bonus = min(bonus, MAX_COMBO_BONUS)
+                self.score += SCORE_PER_ENEMY + bonus
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
@@ -200,6 +217,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10,10))
+        self.draw_text(f"COMBO: {self.combo}", self.font, YELLOW, topleft=(10, 40))
         if self.game_over:
             self.draw_game_over()
         if self.paused:
