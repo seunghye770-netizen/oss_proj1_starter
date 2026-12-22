@@ -259,7 +259,7 @@ class Game:
 
         # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 65))
-        self.draw_text(f"ACCURACY: {accuracy:.1f}%", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 100))
+        self.draw_text(f"ACCURACY: {accuracy:.1f}% ({self.shots_hit}/{self.shots_fired})", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 100))
         self.draw_text("Press R to restart", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 135))
 
     # ---------------- 게임 루프 ----------------
